@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toán Tiểu Học Vui - Lớp 1 đến Lớp 5</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --secondary: #f59e0b;
+      --success: #10b981;
+      --danger: #ef4444;
+      --bg: #f0f4ff;
+      --card: #ffffff;
+      --text: #1e293b;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0; padding: 0; background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    }
+
+    header {
+      width: 100%; background: var(--primary); color: white;
+      padding: 15px 20px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 1.4rem; display: flex; align-items: center; gap: 8px; }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    .star-badge {
+      background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px;
+      font-weight: bold; font-size: 1.05rem; display: flex; align-items: center; gap: 5px;
+    }
+    .btn-parent {
+      background: #ffffff; color: var(--primary); border: none; padding: 8px 14px;
+      border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .btn-parent:hover { background: #e0e7ff; }
+
+    main {
+      width: 100%; max-width: 850px; padding: 25px 15px; flex: 1;
+    }
+
+    .screen { display: none; animation: fadeIn 0.3s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-title { text-align: center; font-size: 1.5rem; margin-bottom: 20px; color: #334155; }
+
+    /* Grid chọn lớp */
+    .grade-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px;
+    }
+    .grade-card {
+      background: var(--card); border-radius: 18px; padding: 25px 15px; text-align: center;
+      cursor: pointer; border: 3px solid transparent; box-shadow: 0 6px 15px rgba(0,0,0,0.06);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .grade-card:hover { transform: translateY(-5px); }
+    .grade-card .icon { font-size: 2.8rem; margin-bottom: 10px; }
+    .grade-card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+    .grade-card p { margin: 0; font-size: 0.85rem; color: #64748b; }
+
+    .g1 { border-color: #f87171; } .g1 h2 { color: #dc2626; }
+    .g2 { border-color: #fbbf24; } .g2 h2 { color: #d97706; }
+    .g3 { border-color: #34d399; } .g3 h2 { color: #059669; }
+    .g4 { border-color: #60a5fa; } .g4 h2 { color: #2563eb; }
+    .g5 { border-color: #a78bfa; } .g5 h2 { color: #7c3aed; }
+
+    /* Grid chọn dạng bài */
+    .topic-list { display: flex; flex-direction: column; gap: 12px; }
+    .topic-btn {
+      background: var(--card); border: 2px solid #e2e8f0; border-radius: 14px;
+      padding: 18px 20px; text-align: left; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; transition: 0.2s;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.04);
+    }
+    .topic-btn:hover { border-color: var(--primary); background: #f8fafc; transform: translateX(4px); }
+    .topic-btn h3 { margin: 0 0 4px; font-size: 1.15rem; color: var(--primary); }
+    .topic-btn span { font-size: 0.9rem; color: #64748b; }
+    .topic-arrow { font-size: 1.4rem; color: var(--primary); font-weight: bold; }
+
+    .btn-back {
+      background: #e2e8f0; color: #334155; border: none; padding: 8px 16px;
+      border-radius: 10px; font-weight: bold; cursor: pointer; margin-bottom: 15px;
+    }
+    .btn-back:hover { background: #cbd5e1; }
+
+    /* Màn hình làm bài */
+    .quiz-box {
+      background: var(--card); border-radius: 20px; padding: 25px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08); text-align: center;
+    }
+    .progress-bar-wrap {
+      width: 100%; height: 12px; background: #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 15px;
+    }
+    .progress-bar { height: 100%; background: var(--success); width: 0%; transition: width 0.3s; }
+    .quiz-meta { display: flex; justify-content: space-between; font-weight: bold; color: #64748b; margin-bottom: 20px; }
+
+    .question-text {
+      font-size: 2rem; font-weight: bold; color: #0f172a; margin: 20px 0;
+      min-height: 70px; display: flex; align-items: center; justify-content: center; line-height: 1.4;
+    }
+    .question-text.word-problem { font-size: 1.25rem; text-align: left; background: #f8fafc; padding: 18px; border-radius: 12px; border-left: 5px solid var(--primary); }
+
+    .answer-area { margin: 20px 0; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .answer-input {
+      font-size: 1.6rem; padding: 12px 18px; width: 220px; text-align: center;
+      border: 3px solid #cbd5e1; border-radius: 14px; outline: none; font-weight: bold;
+    }
+    .answer-input:focus { border-color: var(--primary); }
+
+    .btn-submit {
+      background: var(--primary); color: white; border: none; padding: 12px 28px;
+      font-size: 1.2rem; font-weight: bold; border-radius: 14px; cursor: pointer; transition: 0.2s;
+    }
+    .btn-submit:hover { background: #4338ca; }
+
+    .choice-btn {
+      background: #f1f5f9; border: 3px solid #cbd5e1; border-radius: 14px;
+      padding: 14px 32px; font-size: 1.6rem; font-weight: bold; cursor: pointer; transition: 0.2s;
+    }
+    .choice-btn:hover { border-color: var(--primary); background: #e0e7ff; }
+
+    .feedback {
+      margin-top: 15px; font-size: 1.2rem; font-weight: bold; min-height: 32px;
+    }
+    .feedback.correct { color: var(--success); }
+    .feedback.wrong { color: var(--danger); }
+
+    /* Màn hình tổng kết */
+    .result-box {
+      background: var(--card); border-radius: 20px; padding: 35px 25px; text-align: center;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+    }
+    .result-score { font-size: 3.5rem; font-weight: bold; color: var(--primary); margin: 10px 0; }
+
+    /* Góc phụ huynh */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card); padding: 15px; border-radius: 14px; text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+    .stat-card h3 { margin: 0; font-size: 1.8rem; color: var(--primary); }
+    .stat-card p { margin: 5px 0 0; font-size: 0.85rem; color: #64748b; }
+
+    .table-wrap { background: var(--card); border-radius: 14px; overflow-x: auto; box-shadow: 0 3px 10px rgba(0,0,0,0.05); }
+    table { width: 100%; border-collapse: collapse; min-width: 500px; }
+    th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    th { background: #f8fafc; color: #475569; font-size: 0.9rem; }
+    .btn-danger {
+      background: var(--danger); color: white; border: none; padding: 8px 14px;
+      border-radius: 8px; cursor: pointer; font-weight: bold; margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🧮 Toán Tiểu Học Vui</h1>
+  <div class="header-actions">
+    <div class="star-badge">⭐ <span id="totalStars">0</span></div>
+    <button class="btn-parent" onclick="openParentCorner()">👨‍👩‍👧 Góc Phụ Huynh</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. MÀN HÌNH CHỌN LỚP -->
+  <div id="screen-home" class="screen active">
+    <h2 class="section-title">Chọn lớp để bắt đầu học nào!</h2>
+    <div class="grade-grid">
+      <div class="grade-card g1" onclick="selectGrade(1)">
+        <div class="icon">🐣</div>
+        <h2>Lớp 1</h2>
+        <p>Cộng trừ, so sánh, tìm số</p>
+      </div>
+      <div class="grade-card g2" onclick="selectGrade(2)">
+        <div class="icon">🐰</div>
+        <h2>Lớp 2</h2>
+        <p>Có nhớ, nhân chia 2 & 5</p>
+      </div>
+      <div class="grade-card g3" onclick="selectGrade(3)">
+        <div class="icon">🦊</div>
+        <h2>Lớp 3</h2>
+        <p>Cửu chương, biểu thức, hình học</p>
+      </div>
+      <div class="grade-card g4" onclick="selectGrade(4)">
+        <div class="icon">🦁</div>
+        <h2>Lớp 4</h2>
+        <p>TBC, phân số, Tổng - Hiệu</p>
+      </div>
+      <div class="grade-card g5" onclick="selectGrade(5)">
+        <div class="icon">🚀</div>
+        <h2>Lớp 5</h2>
+        <p>Thập phân, phần trăm, chuyển động</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. MÀN HÌNH CHỌN DẠNG BÀI -->
+  <div id="screen-topics" class="screen">
+    <button class="btn-back" onclick="showScreen('screen-home')">⬅ Quay lại chọn lớp</button>
+    <h2 class="section-title" id="topic-screen-title">Toán Lớp 1</h2>
+    <div class="topic-list" id="topic-list"></div>
+  </div>
+
+  <!-- 3. MÀN HÌNH LÀM BÀI -->
+  <div id="screen-quiz" class="screen">
+    <button class="btn-back" onclick="showScreen('screen-topics')">⬅ Chọn dạng bài khác</button>
+    <div class="quiz-box">
+      <div class="quiz-meta">
+        <span id="quiz-topic-name">Dạng bài</span>
+        <span>Câu <span id="q-current">1</span> / 10</span>
+        <span>Đúng: <span id="q-score">0</span></span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+      <div id="question-text" class="question-text">...</div>
+      <div id="answer-area" class="answer-area"></div>
+      <div id="feedback" class="feedback"></div>
+    </div>
+  </div>
+
+  <!-- 4. MÀN HÌNH TỔNG KẾT -->
+  <div id="screen-result" class="screen">
+    <div class="result-box">
+      <div style="font-size: 4rem;">🎉</div>
+      <h2>Hoàn thành bài luyện tập!</h2>
+      <div class="result-score"><span id="res-score">0</span> / 10</div>
+      <p id="res-message" style="font-size: 1.15rem; color: #475569; margin-bottom: 25px;"></p>
+      <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+        <button class="btn-submit" onclick="restartCurrentTopic()">🔄 Làm lại dạng này</button>
+        <button class="btn-back" style="margin:0; padding: 12px 24px; font-size: 1.1rem;" onclick="showScreen('screen-home')">🏠 Về trang chủ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. GÓC PHỤ HUYNH -->
+  <div id="screen-parent" class="screen">
+    <button class="btn-back" onclick="showScreen('screen-home')">⬅ Quay lại trang chủ</button>
+    <h2 class="section-title">📊 Báo Cáo Học Tập (Góc Phụ Huynh)</h2>
+    <div class="stats-grid">
+      <div class="stat-card"><h3 id="stat-sessions">0</h3><p>Số bài đã làm</p></div>
+      <div class="stat-card"><h3 id="stat-accuracy">0%</h3><p>Tỷ lệ đúng trung bình</p></div>
+      <div class="stat-card"><h3 id="stat-stars">0 ⭐</h3><p>Tổng sao tích lũy</p></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Lớp</th>
+            <th>Dạng toán</th>
+            <th>Điểm</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody"></tbody>
+      </table>
+    </div>
+    <button class="btn-danger" onclick="clearHistory()">🗑️ Xóa toàn bộ lịch sử</button>
+  </div>
+</main>
+
+<script>
+  // --- TIỆN ÍCH CHUNG ---
+  const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+
+  // Âm thanh đơn giản bằng Web Audio API (không cần file mp3 ngoài)
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playSound(isCorrect) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    if (isCorrect) {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+      osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    } else {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+      osc.frequency.setValueAtTime(150, audioCtx.currentTime + 0.15);
+      gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+    }
+  }
+
+  // --- CẤU HÌNH DẠNG TOÁN 5 LỚP ---
+  const CURRICULUM = {
+    1: [
+      {
+        id: 'g1_addsub', name: 'Cộng, trừ không nhớ (phạm vi 20)', desc: 'Rèn kỹ năng tính nhẩm cơ bản',
+        gen: () => {
+          const isAdd = Math.random() > 0.5;
+          if (isAdd) {
+            const a = rand(1, 15), b = rand(1, 20 - a);
+            return { q: `${a} + ${b} = ?`, ans: String(a + b), type: 'input' };
+          } else {
+            const a = rand(5, 20), b = rand(1, a);
+            return { q: `${a} - ${b} = ?`, ans: String(a - b), type: 'input' };
+          }
+        }
+      },
+      {
+        id: 'g1_compare', name: 'So sánh số (phạm vi 100)', desc: 'Điền dấu >, < hoặc =',
+        gen: () => {
+          const a = rand(1, 99);
+          const b = Math.random() < 0.2 ? a : rand(1, 99);
+          const ans = a > b ? '>' : (a < b ? '<' : '=');
+          return { q: `${a}  ⬜  ${b}`, ans, type: 'choices', choices: ['>', '<', '='] };
+        }
+      },
+      {
+        id: 'g1_missing', name: 'Tìm số còn thiếu', desc: 'Dạng a + ? = c',
+        gen: () => {
+          const a = rand(1, 10), b = rand(1, 10);
+          return { q: `${a} + ? = ${a + b}`, ans: String(b), type: 'input' };
+        }
+      }
+    ],
+    2: [
+      {
+        id: 'g2_carry', name: 'Cộng, trừ có nhớ (phạm vi 100)', desc: 'Luyện tính cộng trừ có nhớ qua 10',
+        gen: () => {
+          if (Math.random() > 0.5) {
+            const u1 = rand(2, 9), u2 = rand(10 - u1, 9);
+            const t1 = rand(1, 6), t2 = rand(1, 8 - t1);
+            const a = t1 * 10 + u1, b = t2 * 10 + u2;
+            return { q: `${a} + ${b} = ?`, ans: String(a + b), type: 'input' };
+          } else {
+            const u1 = rand(0, 7), u2 = rand(u1 + 1, 9);
+            const t1 = rand(3, 9), t2 = rand(1, t1 - 1);
+            const a = t1 * 10 + u1, b = t2 * 10 + u2;
+            return { q: `${a} - ${b} = ?`, ans: String(a - b), type: 'input' };
+          }
+        }
+      },
+      {
+        id: 'g2_muldiv25', name: 'Bảng nhân, chia 2 và 5', desc: 'Thuộc nhanh bảng nhân chia 2 và 5',
+        gen: () => {
+          const base = Math.random() > 0.5 ? 2 : 5;
+          const k = rand(1, 10);
+          if (Math.random() > 0.5) {
+            return { q: `${base} × ${k} = ?`, ans: String(base * k), type: 'input' };
+          } else {
+            return { q: `${base * k} : ${base} = ?`, ans: String(k), type: 'input' };
+          }
+        }
+      },
+      {
+        id: 'g2_chain', name: 'Tính chuỗi 2 phép tính', desc: 'Cộng trừ liên tiếp từ trái sang phải',
+        gen: () => {
+          const a = rand(15, 50), b = rand(5, 25), c = rand(5, a + b - 5);
+          return { q: `${a} + ${b} - ${c} = ?`, ans: String(a + b - c), type: 'input' };
+        }
+      }
+    ],
+    3: [
+      {
+        id: 'g3_muldiv', name: 'Bảng nhân, chia từ 2 đến 9', desc: 'Thành thạo toàn bộ bảng cửu chương',
+        gen: () => {
+          const a = rand(2, 9), b = rand(2, 9);
+          if (Math.random() > 0.5) {
+            return { q: `${a} × ${b} = ?`, ans: String(a * b), type: 'input' };
+          } else {
+            return { q: `${a * b} : ${a} = ?`, ans: String(b), type: 'input' };
+          }
+        }
+      },
+      {
+        id: 'g3_expr', name: 'Tính giá trị biểu thức', desc: 'Nhân chia trước, cộng trừ sau; có ngoặc',
+        gen: () => {
+          const a = rand(2, 15), b = rand(2, 9), c = rand(2, 9);
+          if (Math.random() > 0.5) {
+            return { q: `${a} + ${b} × ${c} = ?`, ans: String(a + b * c), type: 'input' };
+          } else {
+            return { q: `(${a} + ${b}) × ${c} = ?`, ans: String((a + b) * c), type: 'input' };
+          }
+        }
+      },
+      {
+        id: 'g3_geo', name: 'Chu vi & Diện tích hình cơ bản', desc: 'Hình vuông và Hình chữ nhật',
+        gen: () => {
+          const w = rand(3, 12), l = w + rand(2, 8);
+          const isArea = Math.random() > 0.5;
+          if (isArea) {
+            return {
+              q: `Hình chữ nhật có chiều dài ${l}cm, chiều rộng ${w}cm. Diện tích bằng bao nhiêu cm²?`,
+              ans: String(l * w), type: 'input', isWord: true
+            };
+          } else {
+            return {
+              q: `Hình chữ nhật có chiều dài ${l}cm, chiều rộng ${w}cm. Chu vi bằng bao nhiêu cm?`,
+              ans: String((l + w) * 2), type: 'input', isWord: true
+            };
+          }
+        }
+      }
+    ],
+    4: [
+      {
+        id: 'g4_avg', name: 'Tìm Trung bình cộng', desc: 'Tính trung bình cộng của 3 số',
+        gen: () => {
+          const avg = rand(10, 50);
+          const d1 = rand(2, 9), d2 = rand(1, 8);
+          const n1 = avg - d1, n2 = avg + d2, n3 = avg + d1 - d2;
+          return {
+            q: `Tìm trung bình cộng của 3 số: ${n1}, ${n2} và ${n3}.`,
+            ans: String(avg), type: 'input', isWord: true
+          };
+        }
+      },
+      {
+        id: 'g4_frac', name: 'Rút gọn phân số', desc: 'Nhập kết quả dạng a/b (ví dụ: 2/3)',
+        gen: () => {
+          let a = rand(1, 7), b = rand(a + 1, 9);
+          const g = gcd(a, b); a /= g; b /= g;
+          const k = rand(2, 6);
+          return {
+            q: `Rút gọn phân số ${a * k}/${b * k} về tối giản (nhập dạng a/b):`,
+            ans: `${a}/${b}`, type: 'input', isWord: true
+          };
+        }
+      },
+      {
+        id: 'g4_sumdiff', name: 'Tìm hai số biết Tổng và Hiệu', desc: 'Toán điển hình lớp 4',
+        gen: () => {
+          const big = rand(20, 60), small = rand(5, big - 4);
+          const sum = big + small, diff = big - small;
+          const askBig = Math.random() > 0.5;
+          return {
+            q: `Tổng của hai số là ${sum}, hiệu của chúng là ${diff}. Tìm số ${askBig ? 'lớn' : 'bé'}?`,
+            ans: String(askBig ? big : small), type: 'input', isWord: true
+          };
+        }
+      }
+    ],
+    5: [
+      {
+        id: 'g5_dec', name: 'Cộng, trừ số thập phân', desc: 'Dùng dấu chấm (.) cho phần thập phân',
+        gen: () => {
+          const a = rand(15, 95) / 10, b = rand(11, 55) / 10;
+          if (Math.random() > 0.5) {
+            const ans = Math.round((a + b) * 10) / 10;
+            return { q: `${a} + ${b} = ?`, ans: String(ans), type: 'input' };
+          } else {
+            const big = Math.max(a, b), small = Math.min(a, b);
+            const ans = Math.round((big - small) * 10) / 10;
+            return { q: `${big} - ${small} = ?`, ans: String(ans), type: 'input' };
+          }
+        }
+      },
+      {
+        id: 'g5_percent', name: 'Tỉ số phần trăm', desc: 'Tìm a% của một số',
+        gen: () => {
+          const percents = [10, 20, 25, 50, 75];
+          const p = percents[rand(0, percents.length - 1)];
+          const base = rand(1, 20) * 20;
+          return {
+            q: `Tìm ${p}% của ${base}:`,
+            ans: String((base * p) / 100), type: 'input', isWord: true
+          };
+        }
+      },
+      {
+        id: 'g5_motion', name: 'Toán chuyển động đều', desc: 'Tính quãng đường, vận tốc, thời gian',
+        gen: () => {
+          const v = rand(3, 7) * 10; // 30 - 70 km/h
+          const times = [1.5, 2, 2.5, 3, 4];
+          const t = times[rand(0, times.length - 1)];
+          const s = v * t;
+          if (Math.random() > 0.5) {
+            return {
+              q: `Một ô tô đi với vận tốc ${v} km/giờ trong ${t} giờ. Quãng đường đi được là bao nhiêu km?`,
+              ans: String(s), type: 'input', isWord: true
+            };
+          } else {
+            return {
+              q: `Một xe máy đi quãng đường ${s} km hết ${t} giờ. Vận tốc của xe máy là bao nhiêu km/giờ?`,
+              ans: String(v), type: 'input', isWord: true
+            };
+          }
+        }
+      }
+    ]
+  };
+
+  // --- QUẢN LÝ TRẠNG THÁI & LOCALSTORAGE ---
+  const STORAGE_KEY = 'toan_tieu_hoc_data_v1';
+  let appData = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { stars: 0, history: [] };
+  let currentGrade = 1, currentTopic = null;
+  let qIndex = 0, score = 0, currentQ = null, isLocked = false;
+
+  function saveData() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+    document.getElementById('totalStars').innerText = appData.stars;
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function selectGrade(grade) {
+    currentGrade = grade;
+    document.getElementById('topic-screen-title').innerText = `Chọn dạng Toán Lớp ${grade}`;
+    const list = document.getElementById('topic-list');
+    list.innerHTML = '';
+    CURRICULUM[grade].forEach(topic => {
+      const btn = document.createElement('button');
+      btn.className = 'topic-btn';
+      btn.innerHTML = `<div><h3>${topic.name}</h3><span>${topic.desc}</span></div><div class="topic-arrow">➔</div>`;
+      btn.onclick = () => startTopic(topic);
+      list.appendChild(btn);
+    });
+    showScreen('screen-topics');
+  }
+
+  function startTopic(topic) {
+    currentTopic = topic;
+    qIndex = 0; score = 0;
+    document.getElementById('quiz-topic-name').innerText = `Lớp ${currentGrade} - ${topic.name}`;
+    showScreen('screen-quiz');
+    nextQuestion();
+  }
+
+  function restartCurrentTopic() {
+    startTopic(currentTopic);
+  }
+
+  function nextQuestion() {
+    if (qIndex >= 10) { finishQuiz(); return; }
+    isLocked = false;
+    qIndex++;
+    document.getElementById('q-current').innerText = qIndex;
+    document.getElementById('q-score').innerText = score;
+    document.getElementById('progress-bar').style.width = `${(qIndex - 1) * 10}%`;
+    document.getElementById('feedback').innerText = '';
+    document.getElementById('feedback').className = 'feedback';
+
+    currentQ = currentTopic.gen();
+    const qEl = document.getElementById('question-text');
+    qEl.innerText = currentQ.q;
+    qEl.className = currentQ.isWord ? 'question-text word-problem' : 'question-text';
+
+    const area = document.getElementById('answer-area');
+    area.innerHTML = '';
+
+    if (currentQ.type === 'choices') {
+      currentQ.choices.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'choice-btn';
+        b.innerText = c;
+        b.onclick = () => checkAnswer(c);
+        area.appendChild(b);
+      });
+    } else {
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.className = 'answer-input';
+      inp.placeholder = 'Nhập đáp án...';
+      inp.id = 'user-ans';
+      inp.onkeydown = (e) => { if (e.key === 'Enter') checkAnswer(inp.value); };
+
+      const btn = document.createElement('button');
+      btn.className = 'btn-submit';
+      btn.innerText = 'Trả lời';
+      btn.onclick = () => checkAnswer(inp.value);
+
+      area.appendChild(inp);
+      area.appendChild(btn);
+      setTimeout(() => inp.focus(), 50);
+    }
+  }
+
+  function checkAnswer(rawVal) {
+    if (isLocked) return;
+    const val = rawVal.trim().replace(',', '.');
+    if (!val) return;
+    isLocked = true;
+
+    const fb = document.getElementById('feedback');
+    const isCorrect = (val === currentQ.ans);
+
+    if (isCorrect) {
+      score++;
+      playSound(true);
+      fb.innerText = '🎉 Chính xác! Giỏi quá!';
+      fb.className = 'feedback correct';
+    } else {
+      playSound(false);
+      fb.innerText = `❌ Chưa đúng rồi! Đáp án là: ${currentQ.ans}`;
+      fb.className = 'feedback wrong';
+    }
+    document.getElementById('q-score').innerText = score;
+    setTimeout(nextQuestion, 1300);
+  }
+
+  function finishQuiz() {
+    document.getElementById('progress-bar').style.width = '100%';
+    document.getElementById('res-score').innerText = score;
+    const msg = score >= 9 ? 'Xuất sắc! Con làm bài cực kỳ tốt!' :
+                score >= 7 ? 'Khá lắm! Cố gắng thêm chút nữa để đạt 10/10 nhé!' :
+                'Con hãy luyện tập thêm dạng này để nhớ kỹ hơn nha!';
+    document.getElementById('res-message').innerText = msg;
+
+    // Lưu sao và lịch sử
+    appData.stars += score;
+    appData.history.unshift({
+      date: new Date().toLocaleString('vi-VN'),
+      grade: currentGrade,
+      topic: currentTopic.name,
+      score: score
+    });
+    if (appData.history.length > 50) appData.history.pop();
+    saveData();
+
+    showScreen('screen-result');
+  }
+
+  // --- GÓC PHỤ HUYNH ---
+  function openParentCorner() {
+    const pin = prompt('Nhập mã PIN phụ huynh (Mặc định: 1234):');
+    if (pin !== '1234') {
+      if (pin !== null) alert('Sai mã PIN!');
+      return;
+    }
+    renderParentStats();
+    showScreen('screen-parent');
+  }
+
+  function renderParentStats() {
+    const totalSess = appData.history.length;
+    const totalScore = appData.history.reduce((s, item) => s + item.score, 0);
+    const acc = totalSess > 0 ? Math.round((totalScore / (totalSess * 10)) * 100) : 0;
+
+    document.getElementById('stat-sessions').innerText = totalSess;
+    document.getElementById('stat-accuracy').innerText = acc + '%';
+    document.getElementById('stat-stars').innerText = appData.stars + ' ⭐';
+
+    const tbody = document.getElementById('history-tbody');
+    tbody.innerHTML = '';
+    if (totalSess === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#64748b;">Chưa có lịch sử làm bài nào.</td></tr>';
+      return;
+    }
+    appData.history.forEach(h => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${h.date}</td><td>Lớp ${h.grade}</td><td>${h.topic}</td><td><b>${h.score}/10</b></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function clearHistory() {
+    if (confirm('Bạn có chắc muốn xóa toàn bộ lịch sử và số sao?')) {
+      appData = { stars: 0, history: [] };
+      saveData();
+      renderParentStats();
+    }
+  }
+
+  // Khởi tạo hiển thị sao ban đầu
+  saveData();
+</script>
+</body>
+</html>
